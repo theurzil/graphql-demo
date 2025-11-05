@@ -1,59 +1,246 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GraphQL Demo
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A GraphQL API built with Laravel 11 and Lighthouse to demonstrate building GraphQL APIs (not just consuming them).
 
-## About Laravel
+**GitHub**: [https://github.com/theurzil/graphql-demo](https://github.com/theurzil/graphql-demo)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What This Demo Shows
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Building a GraphQL schema from scratch
+- Defining types, queries, and mutations
+- Handling relationships between entities (User has many Tasks)
+- CRUD operations through GraphQL
+- Single endpoint approach vs traditional REST
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- Laravel 11
+- Lighthouse (GraphQL for Laravel)
+- SQLite database
+- GraphQL Playground
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Installation
 
-## Laravel Sponsors
+### Prerequisites
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.2+
+- Composer
 
-### Premium Partners
+### Setup
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. Clone the repository
+```bash
+git clone https://github.com/theurzil/graphql-demo.git
+cd graphql-demo
+```
 
-## Contributing
+2. Install dependencies
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. Setup environment
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Code of Conduct
+4. Run migrations
+```bash
+php artisan migrate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. Seed sample data
 
-## Security Vulnerabilities
+Open tinker:
+```bash
+php artisan tinker
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Run these commands:
+```php
+$user = \App\Models\User::create([
+    'name' => 'John Doe',
+    'email' => 'john@example.com',
+    'password' => bcrypt('password')
+]);
 
-## License
+\App\Models\Task::create([
+    'title' => 'Build GraphQL Demo',
+    'description' => 'Create a working GraphQL API',
+    'status' => 'in_progress',
+    'priority' => 'high',
+    'due_date' => '2024-11-10',
+    'user_id' => $user->id
+]);
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+\App\Models\Task::create([
+    'title' => 'Learn GraphQL',
+    'description' => 'Understand queries and mutations',
+    'status' => 'done',
+    'priority' => 'medium',
+    'user_id' => $user->id
+]);
+```
+
+Type `exit` to leave tinker.
+
+6. Start the server
+```bash
+php artisan serve
+```
+
+7. Open GraphQL Playground
+```
+http://127.0.0.1:8000/graphql-playground
+```
+
+---
+
+## Example Queries
+
+### Get all tasks
+```graphql
+query {
+  tasks {
+    id
+    title
+    status
+    priority
+  }
+}
+```
+
+### Get single task with user info
+```graphql
+query {
+  task(id: 1) {
+    title
+    description
+    status
+    user {
+      name
+      email
+    }
+  }
+}
+```
+
+### Get user with their tasks
+```graphql
+query {
+  user(id: 1) {
+    name
+    tasks {
+      title
+      status
+      priority
+    }
+  }
+}
+```
+
+---
+
+## Example Mutations
+
+### Create a task
+```graphql
+mutation {
+  createTask(
+    title: "New Task"
+    description: "Task description"
+    status: TODO
+    priority: HIGH
+    due_date: "2024-11-15"
+    user_id: 1
+  ) {
+    id
+    title
+    status
+  }
+}
+```
+
+### Update a task
+```graphql
+mutation {
+  updateTask(
+    id: 1
+    status: DONE
+  ) {
+    id
+    title
+    status
+  }
+}
+```
+
+### Delete a task
+```graphql
+mutation {
+  deleteTask(id: 2) {
+    id
+    title
+  }
+}
+```
+
+---
+
+## Schema Structure
+
+The GraphQL schema is defined in `graphql/schema.graphql`:
+
+- **Types**: User, Task, TaskStatus (enum), TaskPriority (enum)
+- **Queries**: tasks, task, users, user
+- **Mutations**: createTask, updateTask, deleteTask
+
+---
+
+## GraphQL vs REST
+
+**REST approach (multiple requests):**
+```
+GET /api/users/1
+GET /api/users/1/tasks
+```
+
+**GraphQL approach (single request):**
+```graphql
+query {
+  user(id: 1) {
+    name
+    tasks {
+      title
+    }
+  }
+}
+```
+
+GraphQL allows clients to request exactly the data they need in a single request.
+
+---
+
+## Troubleshooting
+
+**Playground not working:**
+```bash
+composer require mll-lab/laravel-graphql-playground
+php artisan config:clear
+```
+
+**Schema errors:**
+```bash
+php artisan lighthouse:clear-cache
+```
+
+---
+
+## Resources
+
+- [Lighthouse Documentation](https://lighthouse-php.com/)
+- [GraphQL Specification](https://graphql.org/)
+- [Laravel Documentation](https://laravel.com/docs)
