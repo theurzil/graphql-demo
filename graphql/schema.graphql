@@ -1,0 +1,71 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    "Get all tasks"
+    tasks: [Task!]! @all
+    
+    "Get a single task by ID"
+    task(id: ID! @eq): Task @find
+    
+    "Get all users"
+    users: [User!]! @all
+    
+    "Get a single user with their tasks"
+    user(id: ID! @eq): User @find
+}
+
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    tasks: [Task!]! @hasMany
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type Task {
+    id: ID!
+    title: String!
+    description: String
+    status: TaskStatus!
+    priority: TaskPriority!
+    due_date: String
+    user: User! @belongsTo
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+enum TaskStatus {
+    TODO @enum(value: "todo")
+    IN_PROGRESS @enum(value: "in_progress")
+    DONE @enum(value: "done")
+}
+
+enum TaskPriority {
+    LOW @enum(value: "low")
+    MEDIUM @enum(value: "medium")
+    HIGH @enum(value: "high")
+}
+
+type Mutation {
+    createTask(
+        title: String!
+        description: String
+        status: TaskStatus
+        priority: TaskPriority
+        due_date: String
+        user_id: ID!
+    ): Task! @create
+    
+    updateTask(
+        id: ID!
+        title: String
+        description: String
+        status: TaskStatus
+        priority: TaskPriority
+        due_date: String
+    ): Task! @update
+    
+    deleteTask(id: ID!): Task @delete
+}
